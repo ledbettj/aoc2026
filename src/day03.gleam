@@ -55,3 +55,22 @@ pub fn count_squares(f: Forest) -> Int {
 
   set.fold(f, 0, fn(count, pos) { count + square_count(f, by_row, pos) })
 }
+
+fn has_square_rot(f: Forest, pos: Position, target: Position) -> Bool {
+  let #(x, y) = pos
+  let #(tx, ty) = target
+  let #(dx, dy) = #(tx - x, ty - y)
+
+  set.contains(f, #(x - dy, y + dx)) && set.contains(f, #(tx - dy, ty + dx))
+}
+
+fn square_count_rot(f: Forest, pos: Position) -> Int {
+  f
+  |> set.to_list
+  |> list.count(fn(target) { target != pos && has_square_rot(f, pos, target) })
+}
+
+pub fn count_squares_rot(f: Forest) -> Int {
+  // we counted every square 4 times so divide by 4
+  set.fold(f, 0, fn(count, pos) { count + square_count_rot(f, pos) }) / 4
+}
