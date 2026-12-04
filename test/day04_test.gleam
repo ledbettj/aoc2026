@@ -1,6 +1,7 @@
 import day04
 import gleam/int
 import gleam/list
+import gleam/string
 import simplifile
 
 pub fn p1_examples_test() {
@@ -36,4 +37,32 @@ pub fn p1_answer_test() {
   let assert Ok(input) = simplifile.read("input/day04.input")
   let assert Ok(codes) = day04.parse_list(input)
   assert codes |> list.map(day04.cost_to_print) |> int.sum == 8046
+}
+
+pub fn p2_example_test() {
+  let input =
+    "
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+"
+  let assert Ok(code) = day04.parse(string.replace(input, "\n", ""))
+  assert day04.cost_to_print(code) == 16
+}
+
+pub fn p2_answer_test() {
+  let assert Ok(input) = simplifile.read("input/day04.input")
+  let assert Ok(code) = day04.parse(string.replace(input, "\n", ""))
+  assert day04.cost_to_print(code) == 3
 }
