@@ -64,5 +64,5 @@ b?g??
 pub fn p2_answer_test() {
   let assert Ok(input) = simplifile.read("input/day04.input")
   let assert Ok(code) = day04.parse(string.replace(input, "\n", ""))
-  assert day04.cost_to_print(code) == 3
+  assert day04.cost_to_print(code) == 1855
 }

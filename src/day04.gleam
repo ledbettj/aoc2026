@@ -1,3 +1,4 @@
+import gleam/bool
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/string
@@ -54,15 +55,16 @@ fn color_merge(left: Barcode, right: Barcode) -> Result(Barcode, Nil) {
 }
 
 pub fn cost_to_print(code: Barcode) -> Int {
+  use <- bool.guard(when: list.is_empty(code), return: 0)
   try_cost_to_print_in(code, 1)
 }
 
-fn try_cost_to_print_in(code: Barcode, in: Int) -> Int {
-  let segments = list.sized_chunk(code, in)
-  let assert [first, ..] = segments
+fn try_cost_to_print_in(code: Barcode, length: Int) -> Int {
+  let segments = list.sized_chunk(code, length)
+  let assert [first, ..rest] = segments
 
-  case list.try_fold(segments, first, color_merge) {
-    Ok(_) -> in
-    Error(Nil) -> try_cost_to_print_in(code, in + 1)
+  case list.try_fold(rest, first, color_merge) {
+    Ok(_) -> length
+    Error(Nil) -> try_cost_to_print_in(code, length + 1)
   }
 }
