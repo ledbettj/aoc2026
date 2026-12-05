@@ -96,12 +96,6 @@ fn build_options(program: Program) -> Dict(Color, Int) {
 pub fn evaluate_p2(program: Program, start: Color) -> Int {
   let options = build_options(program)
 
-  // here we need to:
-  // until the dict is empty
-  // pick the instruction that would move the furthest
-  // increment our distance
-  // decrement that counter in the dict
-
   evaluate_p2_internal(start, 0, options)
 }
 
@@ -113,12 +107,10 @@ fn evaluate_p2_internal(
   use <- bool.guard(when: dict.is_empty(counts), return: total)
 
   let next = pick_furthest(current, counts)
-  let counts = case dict.get(counts, next) {
-    Ok(1) -> dict.delete(counts, next)
-    Ok(v) -> dict.insert(counts, next, v - 1)
-    Error(Nil) -> panic as "oh boy this shouldnt happen"
-  }
-  // pick next
-  // decrement counts
-  evaluate_p2_internal(next, total + distance(current, next), counts)
+  let assert Ok(c) = dict.get(counts, next)
+  // after this move we'll repeat it at step=6 c-1 times
+  let total = total + distance(current, next) + 6 * { c - 1 }
+  let counts = dict.delete(counts, next)
+
+  evaluate_p2_internal(next, total, counts)
 }
