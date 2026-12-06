@@ -46,3 +46,16 @@ pub fn p1_answer_test() {
   let assert Ok(c) = day06.parse(input)
   assert day06.middle(c) == 972
 }
+
+pub fn p2_example_test() {
+  let assert Ok(c) = day06.parse(example)
+  let grid = day06.layout(c)
+  assert day06.place(grid, #(11, 20), #(10, 22), #(12, 20), 7) == #(12, 22)
+}
+
+pub fn p2_answer_test() {
+  let assert Ok(input) = simplifile.read("input/day06.input")
+  let assert Ok(c) = day06.parse(input)
+  assert day06.place(day06.layout(c), #(47, 30), #(29, 59), #(56, 35), 2026)
+    == #(36, 53)
+}
