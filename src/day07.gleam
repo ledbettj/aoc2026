@@ -51,8 +51,9 @@ pub fn parse(input: String) -> Result(Map, Nil) {
   })
 }
 
-pub fn locate_shovel(map: Map) -> Point {
-  let #(pos, _) = resolve(map, "SHOVEL")
+// p1, all points are valid
+pub fn locate(map: Map, name: String) -> Point {
+  let assert Ok(#(pos, _)) = resolve(map, name)
   pos
 }
 
@@ -64,20 +65,38 @@ fn point_between(a: Point, b: Point) -> Point {
   #({ a.0 + b.0 } / 2, { a.1 + b.1 } / 2)
 }
 
-pub fn resolve(map: Map, name: String) -> #(Point, Map) {
-  let assert Ok(loc) = dict.get(map, name)
+pub fn resolve(map: Map, name: String) -> Result(#(Point, Map), Nil) {
+  use loc <- result.try(dict.get(map, name))
+
   case loc {
-    Absolute(point) -> #(point, map)
+    Absolute(point) -> Ok(#(point, map))
     Offset(offset, from) -> {
-      let #(point, map) = resolve(map, from)
+      use #(point, map) <- result.try(resolve(map, from))
       let answer = point_offset(point, offset)
-      #(answer, dict.insert(map, name, Absolute(answer)))
+      Ok(#(answer, dict.insert(map, name, Absolute(answer))))
     }
     Between(a, b) -> {
-      let #(a, map) = resolve(map, a)
-      let #(b, map) = resolve(map, b)
+      use #(a, map) <- result.try(resolve(map, a))
+      use #(b, map) <- result.try(resolve(map, b))
       let answer = point_between(a, b)
-      #(answer, dict.insert(map, name, Absolute(answer)))
+      Ok(#(answer, dict.insert(map, name, Absolute(answer))))
     }
   }
+}
+
+pub fn resolve_all(map: Map) -> List(Point) {
+  dict.keys(map)
+  |> list.fold(map, fn(map, name) {
+    case resolve(map, name) {
+      Ok(#(_, m)) -> m
+      Error(_) -> map
+    }
+  })
+  |> dict.values
+  |> list.filter_map(fn(loc) {
+    case loc {
+      Absolute(p) -> Ok(p)
+      _ -> Error(Nil)
+    }
+  })
 }
