@@ -42,5 +42,5 @@ pub fn p2_answer_test() {
   let assert Ok(input) = simplifile.read("input/day07.input")
   let assert Ok(map) = day07.parse(input)
   let points = day07.resolve_all(map)
-  echo points
+  //echo points
 }
